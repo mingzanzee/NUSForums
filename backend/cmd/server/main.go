@@ -12,6 +12,8 @@ import (
 	"time"
 )
 
+// main connects to PostgreSQL using DATABASE_URL, registers the module API routes,
+// and starts the HTTP server used by the frontend.
 func main() {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
@@ -30,6 +32,7 @@ func main() {
 	handler := modules.Handler{Store: postgres.ModuleStore{DB: db}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/modules", handler.List)
+	mux.HandleFunc("GET /api/modules/{code}/posts", handler.ListPosts)
 	mux.HandleFunc("POST /api/modules", handler.Create)
 	server := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("API listening on %s", server.Addr)

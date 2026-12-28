@@ -6,3 +6,17 @@ export type Module = {
   name: string
   createdAt: string
 }
+
+export type Post = {
+  id: number
+  moduleId: number
+  title: string
+  content: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type ModulePosts = {
+  module: Module
+  posts: Post[]
+}

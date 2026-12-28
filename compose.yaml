@@ -9,6 +9,6 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/migrations/001_create_modules.sql:/docker-entrypoint-initdb.d/001_create_modules.sql:ro
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
 volumes:
   postgres_data:

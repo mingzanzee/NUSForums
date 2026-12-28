@@ -103,3 +103,34 @@
 .module-code { flex-shrink: 0; color: #175abd; font-size: 13px; font-weight: 800; }
 .module-name { color: #344866; font-size: 14px; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .module-form { padding: 18px; } .module-list li { align-items: flex-start; flex-direction: column; gap: 5px; } }
+
+.module-link { display: inline-block; color: #175abd; font-size: 13px; font-weight: 700; text-decoration: none; height: 30px}
+
+.module-link { display: flex; align-items: baseline; gap: 18px; width: 100%; color: #1762d4; text-decoration: none; }
+.module-link:hover .module-code { text-decoration: underline; } 
+.module-link:hover .module-name { text-decoration: underline; }
+.module-link > span:last-child { margin-left: auto; }
+.module-page { min-height: calc(100vh - 72px); }
+.module-page .content { max-width: 1000px; }
+.breadcrumb a { text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.module-banner { padding: 36px 40px; border-radius: 14px; background: linear-gradient(115deg, #102b58, #154b9b); color: white; }
+.module-banner .label { color: #a9c8f5; }
+.module-banner h1 { margin: 16px 0 6px; font-size: 38px; letter-spacing: -1px; }
+.module-banner > p:last-child { margin: 0; color: #c5d8f4; font-size: 15px; }
+.module-page-error { padding: 30px; border: 1px solid #dce4ef; border-radius: 10px; background: white; color: #64748e; }
+.post-list { list-style: none; margin: 0; padding: 0; border: 1px solid #dce4ef; border-top: 0; border-radius: 0 0 10px 10px; background: white; }
+.post-card { padding: 22px; overflow-wrap: anywhere; }
+.post-card + .post-card { border-top: 1px solid #e8edf4; }
+.post-card h3 { margin: 0 0 10px; font-size: 17px; }
+.post-card p { margin: 0 0 14px; color: #50627d; line-height: 1.5; white-space: pre-wrap; }
+.post-card time { color: #8291a8; font-size: 12px; }
+@media (max-width: 600px) { .module-link { flex-wrap: wrap; gap: 5px 12px; } .module-banner { padding: 28px 25px; } }
+
+.post-groups > section + section { margin-top: 24px; }
+.post-group-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 20px; border: 1px solid #dce4ef; border-radius: 10px 10px 0 0; background: #fff; }
+.post-group-heading h3 { margin: 0; font-size: 14px; }
+.post-group-heading span, .post-author { color: #8291a8; font-size: 12px; }
+.post-author + time::before { content: ' · '; }
+.post-title-button { padding: 0; border: 0; background: none; color: #175abd; text-align: left; font-size: 17px; font-weight: 700; }
+.post-title-button:hover { text-decoration: underline; }

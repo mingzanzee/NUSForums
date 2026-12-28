@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Discussions } from './components/Discussions'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { ModulePage } from './pages/ModulePage'
 import { ModuleList } from './components/ModuleList'
 import { Sidebar } from './components/Sidebar'
 import { Welcome } from './components/Welcome'
@@ -10,6 +11,9 @@ import './App.css'
 
 export default function App() {
   const [view, setView] = useState<ForumView>('All discussions')
+  const moduleMatch = window.location.pathname.match(/^\/modules\/([A-Za-z0-9-]+)\/?$/)
+
+  if (moduleMatch) return <ModulePage code={moduleMatch[1]} />
 
   return (
     <div className="app-shell">

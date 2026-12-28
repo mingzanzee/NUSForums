@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -19,15 +20,33 @@ type Module struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
+type Post struct {
+	ID        int64     `json:"id"`
+	ModuleID  int64     `json:"moduleId"`
+	Title     string    `json:"title"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+type ModulePosts struct {
+	Module Module `json:"module"`
+	Posts  []Post `json:"posts"`
+}
+
+var ErrModuleNotFound = errors.New("module not found")
 var ErrDuplicateCode = errors.New("module code already exists")
 var validCode = regexp.MustCompile(`^[A-Z0-9][A-Z0-9-]*$`)
 
 type Repository interface {
 	Create(context.Context, string, string) (Module, error)
 	List(context.Context) ([]Module, error)
+	PostsByCode(context.Context, string) (ModulePosts, error)
 }
 type Handler struct{ Store Repository }
 
+// Create handles POST /api/modules, validates the request and asks the repository
+// to save it. The frontend module creation form calls this endpoint.
 func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	var input struct {
@@ -37,10 +56,20 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&input); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeError(w, http.StatusRequestEntityTooLarge, "Request body is too large.")
+			return
+		}
 		writeError(w, http.StatusBadRequest, "Expected a JSON object with code and name.")
 		return
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeError(w, http.StatusRequestEntityTooLarge, "Request body is too large.")
+			return
+		}
 		writeError(w, http.StatusBadRequest, "Expected a single JSON object.")
 		return
 	}
@@ -59,24 +88,56 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		log.Printf("create module: %v", err)
 		writeError(w, http.StatusInternalServerError, "Could not create module.")
 		return
 	}
 	writeJSON(w, http.StatusCreated, module)
 }
+
+// List handles GET /api/modules and returns modules from the repository.
+// The frontend module list calls this endpoint.
 func (h Handler) List(w http.ResponseWriter, r *http.Request) {
 	modules, err := h.Store.List(r.Context())
 	if err != nil {
+		log.Printf("list modules: %v", err)
 		writeError(w, http.StatusInternalServerError, "Could not list modules.")
 		return
 	}
 	writeJSON(w, http.StatusOK, modules)
 }
+
+// ListPosts returns a module and its posts for the frontend module page.
+// The repository fetches both from PostgreSQL using the module code in the URL.
+func (h Handler) ListPosts(w http.ResponseWriter, r *http.Request) {
+	code := strings.ToUpper(strings.TrimSpace(r.PathValue("code")))
+	if len(code) > 20 || !validCode.MatchString(code) {
+		writeError(w, http.StatusBadRequest, "Invalid module code.")
+		return
+	}
+	result, err := h.Store.PostsByCode(r.Context(), code)
+	if errors.Is(err, ErrModuleNotFound) {
+		writeError(w, http.StatusNotFound, "Module not found.")
+		return
+	}
+	if err != nil {
+		log.Printf("list module posts: %v", err)
+		writeError(w, http.StatusInternalServerError, "Could not load module posts.")
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+// writeError sends an API error message as JSON using writeJSON.
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
 }
+
+// writeJSON writes a status code and JSON response for the HTTP handlers.
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		log.Printf("write JSON response: %v", err)
+	}
 }
