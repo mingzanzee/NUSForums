@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
+import { CreatePostForm } from '../components/CreatePostForm'
 import { PostList } from '../components/PostList'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { getModulePosts } from '../services/modules'
-import type { ModulePosts } from '../types/forum'
+import type { ModulePosts, Post } from '../types/forum'
 
 export function ModulePage({ code }: { code: string }) {
   const [data, setData] = useState<ModulePosts | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [showPostForm, setShowPostForm] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -19,6 +21,13 @@ export function ModulePage({ code }: { code: string }) {
       })
     return () => controller.abort()
   }, [code, attempt])
+
+  function handlePostCreated(post: Post) {
+    setData((current) => current && current.module.id === post.moduleId
+      ? { ...current, posts: [post, ...current.posts] }
+      : current)
+    setShowPostForm(false)
+  }
 
   return (
     <div className="app-shell">
@@ -39,7 +48,11 @@ export function ModulePage({ code }: { code: string }) {
                 <p>{data.module.name}</p>
               </section>
               <section className="discussions" aria-labelledby="posts-title">
-                <div className="section-heading"><div><p className="label"><span className="dot" /> MODULE DISCUSSIONS</p><h2 id="posts-title">Posts <span className="count">{data.posts.length}</span></h2></div></div>
+                <div className="section-heading">
+                  <div><p className="label"><span className="dot" /> MODULE DISCUSSIONS</p><h2 id="posts-title">Posts <span className="count">{data.posts.length}</span></h2></div>
+                  <div><button className="add-post-button" type="button" onClick={() => setShowPostForm(true)} disabled={showPostForm}>Add Post</button></div>
+                </div>
+                {showPostForm && <CreatePostForm moduleCode={data.module.code} onCreated={handlePostCreated} onCancel={() => setShowPostForm(false)} />}
                 <div className="feed-heading"><span>All posts <span className="feed-count">{data.posts.length}</span></span></div>
                 <PostList modules={[data.module]} posts={data.posts} moduleId={data.module.id} />
               </section>

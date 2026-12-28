@@ -69,3 +69,11 @@ export async function createModule(code: string, name: string): Promise<Module> 
 export async function getModulePosts(code: string, signal?: AbortSignal): Promise<ModulePosts> {
   return request(`/api/modules/${encodeURIComponent(code)}/posts`, { signal }, isModulePosts)
 }
+
+export async function createPost(code: string, title: string, content: string): Promise<Post> {
+  return request(`/api/modules/${encodeURIComponent(code)}/posts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, content }),
+  }, isPost)
+}

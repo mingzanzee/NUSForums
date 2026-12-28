@@ -10,7 +10,10 @@ import (
 	"testing"
 )
 
-type fakeStore struct{ created []Module }
+type fakeStore struct {
+	created []Module
+	posts   []Post
+}
 
 // Create simulates saving a module and rejecting duplicate codes in handler tests.
 // It uses an in-memory slice instead of PostgreSQL.
@@ -36,6 +39,18 @@ func (s *fakeStore) PostsByCode(_ context.Context, code string) (ModulePosts, er
 		}
 	}
 	return ModulePosts{}, ErrModuleNotFound
+}
+
+// CreatePost saves a post in the fake store for handler tests.
+func (s *fakeStore) CreatePost(_ context.Context, code, title, content string) (Post, error) {
+	for _, module := range s.created {
+		if module.Code == code {
+			post := Post{ID: int64(len(s.posts) + 1), ModuleID: module.ID, Title: title, Content: content}
+			s.posts = append(s.posts, post)
+			return post, nil
+		}
+	}
+	return Post{}, ErrModuleNotFound
 }
 
 // TestCreateModule checks the create and list handlers with fake HTTP requests
@@ -116,6 +131,11 @@ func (failingStore) PostsByCode(context.Context, string) (ModulePosts, error) {
 	return ModulePosts{}, errors.New("database unavailable")
 }
 
+// CreatePost reports a simulated database error for post creation tests.
+func (failingStore) CreatePost(context.Context, string, string, string) (Post, error) {
+	return Post{}, errors.New("database unavailable")
+}
+
 // TestRequestErrors checks that malformed and oversized requests and storage
 // failures return useful status codes without exposing internal errors.
 func TestRequestErrors(t *testing.T) {
@@ -147,5 +167,44 @@ func TestRequestErrors(t *testing.T) {
 		if strings.Contains(response.Body.String(), "database unavailable") {
 			t.Errorf("response exposed internal error: %s", response.Body.String())
 		}
+	}
+}
+
+// TestCreatePost checks module ownership, validation, optional content, and storage errors.
+func TestCreatePost(t *testing.T) {
+	store := &fakeStore{created: []Module{{ID: 1, Code: "CS1010", Name: "Programming"}, {ID: 2, Code: "CS2030", Name: "Software"}}}
+	mux := http.NewServeMux()
+	handler := Handler{Store: store}
+	mux.HandleFunc("POST /api/modules/{code}/posts", handler.CreatePost)
+	cases := []struct {
+		path, body string
+		status     int
+	}{
+		{"/api/modules/cs1010/posts", `{"title":" Hello "}`, http.StatusCreated},
+		{"/api/modules/CS2030/posts", `{"title":"Question","content":"Details"}`, http.StatusCreated},
+		{"/api/modules/CS1010/posts", `{"title":"  "}`, http.StatusBadRequest},
+		{"/api/modules/CS1010/posts", `{"title":"` + strings.Repeat("a", 201) + `"}`, http.StatusBadRequest},
+		{"/api/modules/CS1010/posts", `{"title":"x","content":"` + strings.Repeat("a", 10001) + `"}`, http.StatusBadRequest},
+		{"/api/modules/CS1010/posts", `{"title":"x","other":1}`, http.StatusBadRequest},
+		{"/api/modules/CS1010/posts", `{"title":"x"} {}`, http.StatusBadRequest},
+		{"/api/modules/CS9999/posts", `{"title":"x"}`, http.StatusNotFound},
+	}
+	for _, tc := range cases {
+		response := httptest.NewRecorder()
+		mux.ServeHTTP(response, httptest.NewRequest(http.MethodPost, tc.path, strings.NewReader(tc.body)))
+		if response.Code != tc.status {
+			t.Errorf("%s: got %d, want %d: %s", tc.body, response.Code, tc.status, response.Body.String())
+		}
+	}
+	if len(store.posts) != 2 || store.posts[0].Title != "Hello" || store.posts[0].Content != "" || store.posts[0].ModuleID != 1 || store.posts[1].ModuleID != 2 || store.posts[1].Content != "Details" {
+		t.Fatalf("unexpected posts: %+v", store.posts)
+	}
+	failed := Handler{Store: failingStore{}}
+	request := httptest.NewRequest(http.MethodPost, "/api/modules/CS1010/posts", strings.NewReader(`{"title":"x"}`))
+	request.SetPathValue("code", "CS1010")
+	response := httptest.NewRecorder()
+	failed.CreatePost(response, request)
+	if response.Code != http.StatusInternalServerError || strings.Contains(response.Body.String(), "database unavailable") {
+		t.Fatalf("unexpected failure: %d %s", response.Code, response.Body.String())
 	}
 }

@@ -7,6 +7,7 @@ export type Module = {
   createdAt: string
 }
 
+// The content is allowed to be empty. Refer to the sql backend migration file.
 export type Post = {
   id: number
   moduleId: number

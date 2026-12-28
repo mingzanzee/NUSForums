@@ -52,7 +52,7 @@ func (s ModuleStore) PostsByCode(ctx context.Context, code string) (modules.Modu
 	if err != nil {
 		return result, err
 	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT id, module_id, title, content, created_at, updated_at FROM posts WHERE module_id = $1 ORDER BY created_at DESC, id DESC`, result.Module.ID)
+	rows, err := s.DB.QueryContext(ctx, `SELECT id, module_id, title, COALESCE(content, ''), created_at, updated_at FROM posts WHERE module_id = $1 ORDER BY created_at DESC, id DESC`, result.Module.ID)
 	if err != nil {
 		return result, err
 	}
@@ -66,4 +66,18 @@ func (s ModuleStore) PostsByCode(ctx context.Context, code string) (modules.Modu
 		result.Posts = append(result.Posts, post)
 	}
 	return result, rows.Err()
+}
+
+// CreatePost inserts a post into the module identified by code. It returns
+// ErrModuleNotFound when no module exists and supplies the saved post to the API.
+func (s ModuleStore) CreatePost(ctx context.Context, code, title, content string) (modules.Post, error) {
+	var post modules.Post
+	err := s.DB.QueryRowContext(ctx, `INSERT INTO posts (module_id, title, content)
+  SELECT id, $2, $3 FROM modules WHERE code = $1
+  RETURNING id, module_id, title, COALESCE(content, ''), created_at, updated_at`, code, title, content).
+		Scan(&post.ID, &post.ModuleID, &post.Title, &post.Content, &post.CreatedAt, &post.UpdatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return post, modules.ErrModuleNotFound
+	}
+	return post, err
 }

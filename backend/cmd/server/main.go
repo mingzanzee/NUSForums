@@ -33,6 +33,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/modules", handler.List)
 	mux.HandleFunc("GET /api/modules/{code}/posts", handler.ListPosts)
+	mux.HandleFunc("POST /api/modules/{code}/posts", handler.CreatePost)
 	mux.HandleFunc("POST /api/modules", handler.Create)
 	server := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("API listening on %s", server.Addr)

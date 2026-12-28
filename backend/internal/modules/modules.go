@@ -42,6 +42,7 @@ type Repository interface {
 	Create(context.Context, string, string) (Module, error)
 	List(context.Context) ([]Module, error)
 	PostsByCode(context.Context, string) (ModulePosts, error)
+	CreatePost(context.Context, string, string, string) (Post, error)
 }
 type Handler struct{ Store Repository }
 
@@ -126,6 +127,61 @@ func (h Handler) ListPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+// CreatePost handles a module page's post submission, validates the input,
+// and asks the repository to save the post in the selected module.
+func (h Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
+	code := strings.ToUpper(strings.TrimSpace(r.PathValue("code")))
+	if len(code) > 20 || !validCode.MatchString(code) {
+		writeError(w, http.StatusBadRequest, "Invalid module code.")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 128*1024)
+	var input struct {
+		Title   string `json:"title"`
+		Content string `json:"content"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&input); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeError(w, http.StatusRequestEntityTooLarge, "Request body is too large.")
+			return
+		}
+		writeError(w, http.StatusBadRequest, "Expected a JSON object with a title and optional content.")
+		return
+	}
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeError(w, http.StatusRequestEntityTooLarge, "Request body is too large.")
+			return
+		}
+		writeError(w, http.StatusBadRequest, "Expected a single JSON object.")
+		return
+	}
+	title := strings.TrimSpace(input.Title)
+	if title == "" || utf8.RuneCountInString(title) > 200 {
+		writeError(w, http.StatusBadRequest, "Title must be 1–200 characters.")
+		return
+	}
+	if utf8.RuneCountInString(input.Content) > 10000 {
+		writeError(w, http.StatusBadRequest, "Content must be at most 10,000 characters.")
+		return
+	}
+	post, err := h.Store.CreatePost(r.Context(), code, title, input.Content)
+	if errors.Is(err, ErrModuleNotFound) {
+		writeError(w, http.StatusNotFound, "Module not found.")
+		return
+	}
+	if err != nil {
+		log.Printf("create post: %v", err)
+		writeError(w, http.StatusInternalServerError, "Could not create post.")
+		return
+	}
+	writeJSON(w, http.StatusCreated, post)
 }
 
 // writeError sends an API error message as JSON using writeJSON.
