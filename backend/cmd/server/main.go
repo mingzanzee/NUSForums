@@ -6,6 +6,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"log"
 	"net/http"
+	"nusforums/backend/internal/comments"
 	"nusforums/backend/internal/modules"
 	"nusforums/backend/internal/postgres"
 	"os"
@@ -30,7 +31,10 @@ func main() {
 		log.Fatalf("connect to database: %v", err)
 	}
 	handler := modules.Handler{Store: postgres.ModuleStore{DB: db}}
+	commentHandler := comments.Handler{Store: postgres.CommentStore{DB: db}}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/posts/{postId}/comments", commentHandler.List)
+	mux.HandleFunc("POST /api/posts/{postId}/comments", commentHandler.Create)
 	mux.HandleFunc("GET /api/modules", handler.List)
 	mux.HandleFunc("GET /api/modules/{code}/posts", handler.ListPosts)
 	mux.HandleFunc("POST /api/modules/{code}/posts", handler.CreatePost)

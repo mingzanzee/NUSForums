@@ -37,6 +37,8 @@ Vite forwards `/api` requests to the backend at `localhost:8080`. Open **Modules
 - `POST /api/modules` accepts a JSON object with `code` and `name` and returns the new module. Codes are normalized to uppercase and must be unique.
 - `GET /api/modules/{code}/posts` returns a module and its posts, or 404 if the module does not exist.
 - `POST /api/modules/{code}/posts` creates a post with a required `title` and optional `content`.
+- `GET /api/posts/{postId}/comments` lists a post’s comments.
+- `POST /api/posts/{postId}/comments` creates a comment with `content` (1–300 characters).
 
 Example:
 
@@ -47,4 +49,4 @@ curl -X POST http://localhost:8080/api/modules \
 curl http://localhost:8080/api/modules
 ```
 
-The API currently has no authentication or authorization: anyone who can reach it can create modules and posts. Add access control before exposing it to real users. Module posts can be created and viewed; accounts, comments, votes and polls are not implemented yet. Run backend tests with `cd backend && go test ./...`, and build the frontend with `npm run build`.
+The API currently has no authentication or authorization: anyone who can reach it can create modules, posts and comments. Add access control before exposing it to real users. Module posts can be created and viewed; comments can be added to posts. Accounts, votes and polls are not implemented yet. Run backend tests with `cd backend && go test ./...`, and build the frontend with `npm run build`.

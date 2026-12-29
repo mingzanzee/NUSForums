@@ -1,4 +1,4 @@
-import type { Module, ModulePosts, Post } from '../types/forum'
+import type { Comment, Module, ModulePosts, Post } from '../types/forum'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -78,6 +78,22 @@ export async function createPost(code: string, title: string, content: string): 
   }, isPost)
 }
 
-export async function createComment(_code: string, _comment: string): Promise<never> {
-  throw new Error('Comment creation is not implemented yet.')
+function isComment(value: unknown): value is Comment {
+  return isRecord(value) && Number.isSafeInteger(value.id) && (value.id as number) > 0 &&
+    Number.isSafeInteger(value.postId) && (value.postId as number) > 0 &&
+    typeof value.content === 'string' && typeof value.createdAt === 'string' &&
+    !Number.isNaN(Date.parse(value.createdAt))
+}
+
+export async function getComments(postId: number, signal?: AbortSignal): Promise<Comment[]> {
+  return request(`/api/posts/${postId}/comments`, { signal },
+    (data): data is Comment[] => Array.isArray(data) && data.every(isComment) && data.every((comment) => comment.postId === postId))
+}
+
+export async function createComment(postId: number, content: string): Promise<Comment> {
+  return request(`/api/posts/${postId}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content }),
+  }, (data): data is Comment => isComment(data) && data.postId === postId)
 }

@@ -23,5 +23,8 @@ export type ModulePosts = {
 }
 
 export type Comment = {
+  id: number
+  postId: number
   content: string
+  createdAt: string
 }

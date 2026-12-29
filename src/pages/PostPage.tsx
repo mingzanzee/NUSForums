@@ -48,7 +48,7 @@ export function PostPage({ code, postId }: PostPageProps) {
               </article>
               <section className="discussions" aria-labelledby="comments-title">
                 <div className="section-heading"><h2 id="comments-title">Comments</h2></div>
-                <CommentList />
+                <CommentList postId={data.post.id} />
               </section>
             </>
           )}

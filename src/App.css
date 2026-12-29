@@ -151,4 +151,9 @@ a.post-card-link:hover, .post-card-button:hover { background: #f5f8fd; }
 .post-detail-content { color: #50627d; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .post-detail time { color: #8291a8; font-size: 12px; }
 .comments-placeholder { margin-top: 20px; color: #71819b; font-size: 13px; }
-.comment-list { list-style: none; margin: 0; padding: 0; border: 1px solid #dce4ef; border-top: 0; border-radius: 0 0 10px 10px; background: rgb(244, 244, 246); }
+.comment-list { list-style: none; margin: 0; padding: 0; border: 1px solid #dce4ef; border-top: 0; border-radius: 0 0 10px 10px; background: rgb(244, 244, 246); }.comment-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.comments-items { list-style: none; margin: 20px 0 0; padding: 0; border: 1px solid #dce4ef; border-radius: 10px; background: #fff; }
+.comment-item { padding: 18px 22px; }
+.comment-item + .comment-item { border-top: 1px solid #e8edf4; }
+.comment-item p { margin: 0 0 10px; color: #344866; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-item time { color: #8291a8; font-size: 12px; }
