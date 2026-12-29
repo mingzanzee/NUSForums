@@ -77,3 +77,7 @@ export async function createPost(code: string, title: string, content: string): 
     body: JSON.stringify({ title, content }),
   }, isPost)
 }
+
+export async function createComment(_code: string, _comment: string): Promise<never> {
+  throw new Error('Comment creation is not implemented yet.')
+}

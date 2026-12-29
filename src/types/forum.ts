@@ -21,3 +21,7 @@ export type ModulePosts = {
   module: Module
   posts: Post[]
 }
+
+export type Comment = {
+  content: string
+}

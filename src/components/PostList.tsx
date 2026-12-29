@@ -51,11 +51,22 @@ export function PostList({ modules, posts, moduleId, onSelectPost }: PostListPro
                 {modulePosts.map((post) => (
                   <li key={String(post.id)} className="post-card">
                     {onSelectPost ? (
-                      <button type="button" className="post-title-button" onClick={() => onSelectPost(post)}>{post.title}</button>
-                    ) : <h3>{post.title}</h3>}
-                    {post.content && <p>{post.content}</p>}
-                    {post.author && <span className="post-author">{post.author}</span>}
-                    {post.createdAt && <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString()}</time>}
+                      <button type="button" className="post-card-link post-card-button" onClick={() => onSelectPost(post)}>
+                        <strong>{post.title}</strong>
+                        {post.content && <span className="post-content">{post.content}</span>}
+                        {post.author && <span className="post-author">{post.author}</span>}
+                        {post.createdAt && <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString()}</time>}
+                      </button>
+                    ) : module.code ? (
+                      <a className="post-card-link" href={`/modules/${encodeURIComponent(module.code)}/posts/${encodeURIComponent(String(post.id))}`}>
+                        <strong>{post.title}</strong>
+                        {post.content && <span className="post-content">{post.content}</span>}
+                        {post.author && <span className="post-author">{post.author}</span>}
+                        {post.createdAt && <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString()}</time>}
+                      </a>
+                    ) : (
+                      <div className="post-card-link"><strong>{post.title}</strong>{post.content && <span className="post-content">{post.content}</span>}</div>
+                    )}
                   </li>
                 ))}
               </ul>
