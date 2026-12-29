@@ -3,14 +3,16 @@ package main
 import (
 	"context"
 	"database/sql"
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"log"
 	"net/http"
+	"os"
+	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+
 	"nusforums/backend/internal/comments"
 	"nusforums/backend/internal/modules"
 	"nusforums/backend/internal/postgres"
-	"os"
-	"time"
 )
 
 // main connects to PostgreSQL using DATABASE_URL, registers the module API routes,

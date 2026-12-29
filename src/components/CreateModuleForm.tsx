@@ -50,14 +50,31 @@ export function CreateModuleForm({ onCreated, onCancel }: CreateModuleFormProps)
       <p>Enter the course code and name to start a module community.</p>
       {/* value and onChange connect each input to React state; htmlFor matches the input id. */}
       <label htmlFor="module-code">Module code</label>
-      <input id="module-code" value={code} onChange={(event) => setCode(event.target.value)} placeholder="e.g. CS1010" maxLength={20} required disabled={submitting} />
+      <input
+        id="module-code"
+        value={code}
+        onChange={(event) => setCode(event.target.value)}
+        placeholder="e.g. CS1010"
+        maxLength={20}
+        required
+        disabled={submitting}
+      />
       <label htmlFor="module-name">Module name</label>
-      <input id="module-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Programming Methodology" required disabled={submitting} />
+      <input
+        id="module-name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        placeholder="e.g. Programming Methodology"
+        required
+        disabled={submitting}
+      />
       {/* Only display an error after validation or an API request fails. */}
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="form-actions">
         {/* Submit triggers the form’s onSubmit handler; Cancel calls the parent callback. */}
-        <button className="new-post" type="submit" disabled={submitting}>{submitting ? 'Creating…' : 'Create module'}</button>
+        <button className="new-post" type="submit" disabled={submitting}>
+          {submitting ? 'Creating…' : 'Create module'}
+        </button>
         <button className="cancel-button" type="button" onClick={onCancel} disabled={submitting}>Cancel</button>
       </div>
     </form>

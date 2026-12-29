@@ -40,12 +40,18 @@ export function ModulePage({ code }: { code: string }) {
       <main className="main module-page">
         <div className="content">
           {/* The NUSFORUMS link navigates back to the home page at /. */}
-          <p className="breadcrumb"><a href="/">NUSFORUMS</a> <span>/</span> MODULES <span>/</span> {code.toUpperCase()}</p>
+          <p className="breadcrumb">
+            <a href="/">NUSFORUMS</a> <span>/</span> MODULES <span>/</span> {code.toUpperCase()}
+          </p>
           {/* Render an error or loading message until the module data is available. */}
           {error ? (
             <div className="module-page-error" role="alert">
               <p>Couldn't load this module: {error}</p>
-              <button className="text-button" type="button" onClick={() => { setError(''); setAttempt((value) => value + 1) }}>Try again</button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => { setError(''); setAttempt((value) => value + 1) }}
+              >Try again</button>
             </div>
           ) : !data ? <div className="module-page-error" role="status">Loading module…</div> : (
             <>
@@ -56,12 +62,26 @@ export function ModulePage({ code }: { code: string }) {
               </section>
               <section className="discussions" aria-labelledby="posts-title">
                 <div className="section-heading">
-                  <div><p className="label"><span className="dot" /> MODULE DISCUSSIONS</p><h2 id="posts-title">Posts <span className="count">{data.posts.length}</span></h2></div>
-                  <div><button className="add-post-button" type="button" onClick={() => setShowPostForm(true)} disabled={showPostForm}>Add Post</button></div>
+                  <div>
+                    <p className="label"><span className="dot" /> MODULE DISCUSSIONS</p>
+                    <h2 id="posts-title">Posts <span className="count">{data.posts.length}</span></h2>
+                  </div>
+                  <div><button
+                    className="add-post-button"
+                    type="button"
+                    onClick={() => setShowPostForm(true)}
+                    disabled={showPostForm}
+                  >Add Post</button></div>
                 </div>
                 {/* Once opened, the form sends the saved post back through handlePostCreated. */}
-                {showPostForm && <CreatePostForm moduleCode={data.module.code} onCreated={handlePostCreated} onCancel={() => setShowPostForm(false)} />}
-                <div className="feed-heading"><span>All posts <span className="feed-count">{data.posts.length}</span></span></div>
+                {showPostForm && <CreatePostForm
+                  moduleCode={data.module.code}
+                  onCreated={handlePostCreated}
+                  onCancel={() => setShowPostForm(false)}
+                />}
+                <div className="feed-heading">
+                  <span>All posts <span className="feed-count">{data.posts.length}</span></span>
+                </div>
                 {/* Pass this module and its posts to the list; its links open individual post pages. */}
                 <PostList modules={[data.module]} posts={data.posts} moduleId={data.module.id} />
               </section>

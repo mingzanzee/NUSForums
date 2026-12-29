@@ -44,12 +44,23 @@ export function CreateCommentForm({ postId, onCreated, onCancel }: CreateComment
       <h3>Add a comment</h3>
       {/* htmlFor connects this label to the textarea id; onChange updates content state. */}
       <label htmlFor="comment-content">Comment</label>
-      <textarea id="comment-content" value={content} onChange={(event) => setContent(event.target.value)} placeholder="Write a comment" rows={4} required disabled={submitting} autoFocus />
+      <textarea
+        id="comment-content"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        placeholder="Write a comment"
+        rows={4}
+        required
+        disabled={submitting}
+        autoFocus
+      />
       {/* Render this message only when validation or the request sets an error. */}
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="form-actions">
         {/* Submit runs handleSubmit; Cancel asks the parent to hide the form. */}
-        <button className="new-post" type="submit" disabled={submitting}>{submitting ? 'Posting…' : 'Post comment'}</button>
+        <button className="new-post" type="submit" disabled={submitting}>
+          {submitting ? 'Posting…' : 'Post comment'}
+        </button>
         <button className="cancel-button" type="button" onClick={onCancel} disabled={submitting}>Cancel</button>
       </div>
     </form>

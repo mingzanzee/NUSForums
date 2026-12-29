@@ -36,17 +36,41 @@ export function CommentList({ postId }: CommentListProps) {
     <div className="comment-list">
       <div className="comment-actions">
         {/* Clicking opens the form; it is disabled while loading, on error, or while already open. */}
-        <button className="new-post" type="button" onClick={() => setShowForm(true)} disabled={loading || !!error || showForm}>Add comment</button>
+        <button
+          className="new-post"
+          type="button"
+          onClick={() => setShowForm(true)}
+          disabled={loading || !!error || showForm}
+        >Add comment</button>
       </div>
       {/* Pass the post ID to the form so it submits to the correct post. */}
       {showForm && <CreateCommentForm postId={postId} onCreated={handleCreated} onCancel={() => setShowForm(false)} />}
       {/* Render the loading, error, empty, or populated state based on the request result. */}
-      {loading ? <div className="comments-placeholder" role="status">Loading comments…</div>
-        : error ? <div className="comments-placeholder" role="alert"><p>Couldn't load comments: {error}</p><button className="text-button" type="button" onClick={() => { setLoading(true); setError(''); setAttempt((value) => value + 1) }}>Try again</button></div>
-        : comments.length === 0 ? <div className="comments-placeholder">No comments yet.</div>
-        : <ul className="comments-items">{comments.map((comment) => (
-          <li key={comment.id} className="comment-item"><p>{comment.content}</p><time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString()}</time></li>
-        ))}</ul>}
+      {loading ? (
+        <div className="comments-placeholder" role="status">Loading comments…</div>
+      ) : error ? (
+        <div className="comments-placeholder" role="alert">
+          <p>Couldn't load comments: {error}</p>
+          <button
+            className="text-button"
+            type="button"
+            onClick={() => { setLoading(true); setError(''); setAttempt((value) => value + 1) }}
+          >
+            Try again
+          </button>
+        </div>
+      ) : comments.length === 0 ? (
+        <div className="comments-placeholder">No comments yet.</div>
+      ) : (
+        <ul className="comments-items">
+          {comments.map((comment) => (
+            <li key={comment.id} className="comment-item">
+              <p>{comment.content}</p>
+              <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString()}</time>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

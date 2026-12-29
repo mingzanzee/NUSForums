@@ -22,7 +22,11 @@ export function Discussions() {
         <span>All posts <span className="feed-count">0</span></span>
         <span className="feed-caption">MODULE DISCUSSIONS ◆</span>
       </div>
-      <EmptyState title="It's a little quiet in here." description="Maybe everyone is studying really hard?" action={{ label: 'Be the first to start one', onClick: startDiscussion }} />
+      <EmptyState
+        title="It's a little quiet in here."
+        description="Maybe everyone is studying really hard?"
+        action={{ label: 'Be the first to start one', onClick: startDiscussion }}
+      />
       {/* This home feed is a placeholder, so its action currently shows a notice. */}
       {showNotice && (
         <p className="notice" role="status">

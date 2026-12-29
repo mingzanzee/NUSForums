@@ -37,12 +37,19 @@ export function PostPage({ code, postId }: PostPageProps) {
       <main className="main module-page">
         <div className="content">
           {/* The first link returns home; the module-code link returns to /modules/{code}. */}
-          <p className="breadcrumb"><a href="/">NUSFORUMS</a> <span>/</span> <a href={`/modules/${encodeURIComponent(code)}`}>{code.toUpperCase()}</a> <span>/</span> POST</p>
+          <p className="breadcrumb">
+            <a href="/">NUSFORUMS</a> <span>/</span>{' '}
+            <a href={`/modules/${encodeURIComponent(code)}`}>{code.toUpperCase()}</a> <span>/</span> POST
+          </p>
           {/* Show an error, loading state, or the post once its request completes. */}
           {error ? (
             <div className="module-page-error" role="alert">
               <p>Couldn't load this post: {error}</p>
-              <button className="text-button" type="button" onClick={() => { setError(''); setAttempt((value) => value + 1) }}>Try again</button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => { setError(''); setAttempt((value) => value + 1) }}
+              >Try again</button>
             </div>
           ) : !data ? <div className="module-page-error" role="status">Loading post…</div> : (
             <>

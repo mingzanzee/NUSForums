@@ -50,14 +50,29 @@ export function CreatePostForm({ moduleCode, onCreated, onCancel }: CreatePostFo
       <p>Start a discussion in {moduleCode}.</p>
       {/* These controlled inputs read from state and update it as the user types. */}
       <label htmlFor="post-title">Title</label>
-      <input id="post-title" value={title} onChange={(event) => setTitle(event.target.value)} required disabled={submitting} autoFocus />
+      <input
+        id="post-title"
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        required
+        disabled={submitting}
+        autoFocus
+      />
       <label htmlFor="post-content">Content (optional)</label>
-      <textarea id="post-content" value={content} onChange={(event) => setContent(event.target.value)} rows={5} disabled={submitting} />
+      <textarea
+        id="post-content"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        rows={5}
+        disabled={submitting}
+      />
       {/* Display validation or request errors while keeping the form open. */}
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="form-actions">
         {/* A submit button runs handleSubmit through the form’s onSubmit prop. */}
-        <button className="new-post" type="submit" disabled={submitting}>{submitting ? 'Posting…' : 'Create post'}</button>
+        <button className="new-post" type="submit" disabled={submitting}>
+          {submitting ? 'Posting…' : 'Create post'}
+        </button>
         <button className="cancel-button" type="button" onClick={onCancel} disabled={submitting}>Cancel</button>
       </div>
     </form>

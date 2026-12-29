@@ -101,7 +101,9 @@ function isComment(value: unknown): value is Comment {
 // Request comments for a post and check that every returned comment belongs to it.
 export async function getComments(postId: number, signal?: AbortSignal): Promise<Comment[]> {
   return request(`/api/posts/${postId}/comments`, { signal },
-    (data): data is Comment[] => Array.isArray(data) && data.every(isComment) && data.every((comment) => comment.postId === postId))
+    (data): data is Comment[] =>
+      Array.isArray(data) && data.every(isComment) && data.every((comment) => comment.postId === postId),
+  )
 }
 
 // Send comment text and a post ID to the Go API and return the saved comment.
