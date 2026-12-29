@@ -49,6 +49,7 @@ type Handler struct{ Store Repository }
 // Create handles POST /api/modules, validates the request and asks the repository
 // to save it. The frontend module creation form calls this endpoint.
 func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
+	// Limit the request size, then decode JSON while rejecting unexpected fields.
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	var input struct {
 		Code string `json:"code"`
@@ -65,6 +66,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Expected a JSON object with code and name.")
 		return
 	}
+	// A second decode must reach EOF: this rejects a second JSON value.
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
@@ -74,6 +76,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Expected a single JSON object.")
 		return
 	}
+	// Normalize the code and validate input on the server, even if the frontend also validates it.
 	code, name := strings.ToUpper(strings.TrimSpace(input.Code)), strings.TrimSpace(input.Name)
 	if len(code) > 20 || !validCode.MatchString(code) {
 		writeError(w, http.StatusBadRequest, "Code must be 1–20 letters, numbers or hyphens, starting with a letter or number.")
@@ -83,6 +86,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Name must be 1–200 characters.")
 		return
 	}
+	// The repository hides the storage details; the PostgreSQL store implements it.
 	module, err := h.Store.Create(r.Context(), code, name)
 	if errors.Is(err, ErrDuplicateCode) {
 		writeError(w, http.StatusConflict, "A module with this code already exists.")
@@ -99,6 +103,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 // List handles GET /api/modules and returns modules from the repository.
 // The frontend module list calls this endpoint.
 func (h Handler) List(w http.ResponseWriter, r *http.Request) {
+	// Fetch the stored modules, then encode them as a JSON response.
 	modules, err := h.Store.List(r.Context())
 	if err != nil {
 		log.Printf("list modules: %v", err)
@@ -111,6 +116,7 @@ func (h Handler) List(w http.ResponseWriter, r *http.Request) {
 // ListPosts returns a module and its posts for the frontend module page.
 // The repository fetches both from PostgreSQL using the module code in the URL.
 func (h Handler) ListPosts(w http.ResponseWriter, r *http.Request) {
+	// Read the module code from the route and normalize it before querying storage.
 	code := strings.ToUpper(strings.TrimSpace(r.PathValue("code")))
 	if len(code) > 20 || !validCode.MatchString(code) {
 		writeError(w, http.StatusBadRequest, "Invalid module code.")
@@ -137,6 +143,7 @@ func (h Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Invalid module code.")
 		return
 	}
+	// Read a bounded JSON body; the post content may be empty.
 	r.Body = http.MaxBytesReader(w, r.Body, 128*1024)
 	var input struct {
 		Title   string `json:"title"`
@@ -162,6 +169,7 @@ func (h Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Expected a single JSON object.")
 		return
 	}
+	// Validate title and content independently; rune count handles Unicode code points.
 	title := strings.TrimSpace(input.Title)
 	if title == "" || utf8.RuneCountInString(title) > 200 {
 		writeError(w, http.StatusBadRequest, "Title must be 1–200 characters.")
@@ -171,6 +179,7 @@ func (h Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Content must be at most 10,000 characters.")
 		return
 	}
+	// Save against the selected module and map a missing module to HTTP 404.
 	post, err := h.Store.CreatePost(r.Context(), code, title, input.Content)
 	if errors.Is(err, ErrModuleNotFound) {
 		writeError(w, http.StatusNotFound, "Module not found.")

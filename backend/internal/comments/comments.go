@@ -31,6 +31,7 @@ type Handler struct{ Store Repository }
 
 // postID reads and validates the post identifier from a comment API URL.
 func postID(r *http.Request) (int64, error) {
+	// PathValue extracts {postId} from the URL; reject IDs that are not positive integers.
 	id, err := strconv.ParseInt(r.PathValue("postId"), 10, 64)
 	if err != nil || id <= 0 {
 		return 0, errors.New("invalid post ID")
@@ -45,6 +46,7 @@ func (h Handler) List(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Invalid post ID.")
 		return
 	}
+	// Ask the repository for this post’s comments; an empty slice means no comments yet.
 	result, err := h.Store.ListByPost(r.Context(), id)
 	if errors.Is(err, ErrPostNotFound) {
 		writeError(w, http.StatusNotFound, "Post not found.")
@@ -65,6 +67,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Invalid post ID.")
 		return
 	}
+	// Bound the body and decode the expected JSON object.
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
@@ -75,15 +78,18 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 		writeBodyError(w, err)
 		return
 	}
+	// Make sure the request contains only one JSON object.
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
 		writeBodyError(w, err)
 		return
 	}
+	// Reject empty or overly long comments before accessing the database.
 	content := strings.TrimSpace(input.Content)
 	if content == "" || utf8.RuneCountInString(content) > 300 {
 		writeError(w, http.StatusBadRequest, "Comment must be 1–300 characters.")
 		return
 	}
+	// Save the comment using its post ID; the store reports when the post is missing.
 	comment, err := h.Store.Create(r.Context(), id, content)
 	if errors.Is(err, ErrPostNotFound) {
 		writeError(w, http.StatusNotFound, "Post not found.")

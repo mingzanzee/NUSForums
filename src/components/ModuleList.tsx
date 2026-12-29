@@ -4,6 +4,7 @@ import type { Module } from '../types/forum'
 import { CreateModuleForm } from './CreateModuleForm'
 import { EmptyState } from './EmptyState'
 
+// ModuleList loads modules, manages the create form, and renders loading, error, or list states.
 export function ModuleList() {
   const [modules, setModules] = useState<Module[]>([])
   const [loading, setLoading] = useState(true)
@@ -11,8 +12,10 @@ export function ModuleList() {
   const [showForm, setShowForm] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
+  // Run after rendering and whenever attempt changes; cleanup cancels an old request.
   useEffect(() => {
     const controller = new AbortController()
+    // The service calls GET /api/modules and checks the response before returning it.
     getModules(controller.signal)
       .then((result) => { setModules(result); setError('') })
       .catch((err: unknown) => {
@@ -22,12 +25,14 @@ export function ModuleList() {
     return () => controller.abort()
   }, [attempt])
 
+  // Retry changes attempt so the loading effect runs again.
   function retry() {
     setLoading(true)
     setError('')
     setAttempt((value) => value + 1)
   }
 
+  // Add the module returned by the API to the displayed list and close the form.
   function handleCreated(module: Module) {
     setModules((current) => [...current, module].sort((a, b) => a.code.localeCompare(b.code)))
     setShowForm(false)
@@ -44,8 +49,10 @@ export function ModuleList() {
           <span aria-hidden="true">＋</span> Create module
         </button>
       </div>
+      {/* Render the creation form only while showForm is true; callbacks update this list. */}
       {showForm && <CreateModuleForm onCreated={handleCreated} onCancel={() => setShowForm(false)} />}
       <div className="feed-heading"><span>All modules {!loading && !error && <span className="feed-count">{modules.length}</span>}</span></div>
+      {/* Choose one UI state: loading, error with retry, empty list, or module links. */}
       {
         loading ? <div className="module-message" role="status">Loading modules…</div>
           : error ? <div className="module-message" role="alert"><p>Couldn't load modules: {error}</p><button className="text-button" type="button" onClick={retry}>Try again</button></div>
@@ -53,6 +60,7 @@ export function ModuleList() {
           : <ul className="module-list">
               {modules.map((module) => 
                 <li key={module.id}>
+                  {/* Open /modules/{code} in a new tab; App selects ModulePage for that URL. */}
                   <a className="module-link" href={`/modules/${encodeURIComponent(module.code)}`} target="_blank" rel="noopener noreferrer" aria-label={`${module.code}: ${module.name} (opens in a new tab)`}><span className="module-code">{module.code}</span><span className="module-name">{module.name}</span><span aria-hidden="true">↗</span></a>
                 </li>)
               }

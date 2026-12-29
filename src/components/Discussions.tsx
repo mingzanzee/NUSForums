@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { EmptyState } from './EmptyState'
 
+// Discussions shows the current placeholder for the all-discussions feed.
 export function Discussions() {
   const [showNotice, setShowNotice] = useState(false)
+  // This feed is still a placeholder; clicking its action opens a notice.
   const startDiscussion = () => setShowNotice(true)
 
   return (
@@ -21,6 +23,7 @@ export function Discussions() {
         <span className="feed-caption">MODULE DISCUSSIONS ◆</span>
       </div>
       <EmptyState title="It's a little quiet in here." description="Maybe everyone is studying really hard?" action={{ label: 'Be the first to start one', onClick: startDiscussion }} />
+      {/* This home feed is a placeholder, so its action currently shows a notice. */}
       {showNotice && (
         <p className="notice" role="status">
           Posting is coming soon. <button type="button" onClick={() => setShowNotice(false)} aria-label="Dismiss notice">×</button>

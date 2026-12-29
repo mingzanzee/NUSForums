@@ -15,6 +15,8 @@ type ModuleStore struct{ DB *sql.DB }
 // It depends on the modules table and reports duplicate codes to the handler.
 func (s ModuleStore) Create(ctx context.Context, code, name string) (modules.Module, error) {
 	var module modules.Module
+	// Parameter placeholders keep user input separate from the SQL statement.
+	// RETURNING gives the saved fields back to the API without another query.
 	err := s.DB.QueryRowContext(ctx, `INSERT INTO modules (code, name) VALUES ($1, $2) RETURNING id, code, name, created_at`, code, name).Scan(&module.ID, &module.Code, &module.Name, &module.CreatedAt)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "modules_code_key" {
@@ -25,10 +27,12 @@ func (s ModuleStore) Create(ctx context.Context, code, name string) (modules.Mod
 
 // List reads modules from the PostgreSQL modules table for the list handler.
 func (s ModuleStore) List(ctx context.Context) ([]modules.Module, error) {
+	// Read rows from PostgreSQL; the context lets a cancelled HTTP request stop the query.
 	rows, err := s.DB.QueryContext(ctx, `SELECT id, code, name, created_at FROM modules ORDER BY code`)
 	if err != nil {
 		return nil, err
 	}
+	// Close the database rows when this function returns, including on errors.
 	defer rows.Close()
 	result := make([]modules.Module, 0)
 	for rows.Next() {
@@ -45,6 +49,7 @@ func (s ModuleStore) List(ctx context.Context) ([]modules.Module, error) {
 // It returns ErrModuleNotFound when the code does not match a module.
 func (s ModuleStore) PostsByCode(ctx context.Context, code string) (modules.ModulePosts, error) {
 	var result modules.ModulePosts
+	// Find the module first, so an unknown code becomes a 404 instead of an empty list.
 	err := s.DB.QueryRowContext(ctx, `SELECT id, code, name, created_at FROM modules WHERE code = $1`, code).Scan(&result.Module.ID, &result.Module.Code, &result.Module.Name, &result.Module.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return result, modules.ErrModuleNotFound
@@ -72,6 +77,7 @@ func (s ModuleStore) PostsByCode(ctx context.Context, code string) (modules.Modu
 // ErrModuleNotFound when no module exists and supplies the saved post to the API.
 func (s ModuleStore) CreatePost(ctx context.Context, code, title, content string) (modules.Post, error) {
 	var post modules.Post
+	// INSERT ... SELECT links the new post to the module found by code in one query.
 	err := s.DB.QueryRowContext(ctx, `INSERT INTO posts (module_id, title, content)
   SELECT id, $2, $3 FROM modules WHERE code = $1
   RETURNING id, module_id, title, COALESCE(content, ''), created_at, updated_at`, code, title, content).

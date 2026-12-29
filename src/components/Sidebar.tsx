@@ -10,11 +10,13 @@ type SidebarProps = {
   onViewChange: (view: ForumView) => void
 }
 
+// Sidebar receives the selected view and tells its parent when the user selects another one.
 export function Sidebar({ view, onViewChange }: SidebarProps) {
   return (
     <aside className="sidebar">
       <p className="label sidebar-label">YOUR SPACE</p>
       <nav className="navigation" aria-label="Forum navigation">
+        {/* Create a button for each view; clicking it updates the parent App state. */}
         {views.map(({ name, icon }) => (
           <button key={name} className={view === name ? 'nav-item active' : 'nav-item'} type="button" aria-pressed={view === name} onClick={() => onViewChange(name)}>
             <span className="nav-icon" aria-hidden="true">{icon}</span>

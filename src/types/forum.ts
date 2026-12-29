@@ -1,3 +1,4 @@
+// Shared TypeScript shapes describe the data used by components and API responses.
 export type ForumView = 'All discussions' | 'Modules'
 
 export type Module = {
