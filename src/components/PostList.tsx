@@ -1,4 +1,5 @@
 import { EmptyState } from './EmptyState'
+import { useState } from 'react'
 
 export interface ModuleSummary {
   id: string | number
@@ -20,6 +21,7 @@ interface PostListProps {
   modules: ModuleSummary[]
   posts: ForumPost[]
   moduleId?: string | number
+  search: string
   onSelectPost?: (post: ForumPost) => void
 }
 
@@ -27,7 +29,8 @@ interface PostListProps {
 const sameId = (a: string | number, b: string | number) => String(a) === String(b)
 
 // PostList groups posts by module and renders a link or an optional selection callback for each post.
-export function PostList({ modules, posts, moduleId, onSelectPost }: PostListProps) {
+export function PostList({ modules, posts, moduleId, search, onSelectPost}: PostListProps) {
+  
   // With a module ID, show only that module; otherwise keep all supplied modules.
   const visibleModules = moduleId == null
     ? modules
@@ -54,7 +57,11 @@ export function PostList({ modules, posts, moduleId, onSelectPost }: PostListPro
               <EmptyState title="No posts yet." description="Posts for this module will appear here." />
             ) : (
               <ul className="post-list">
-                {modulePosts.map((post) => (
+                {modulePosts.filter((post) => 
+                  post.title.toLowerCase().includes(search.toLowerCase()) ||
+                  (post.content && post.content.toLowerCase().includes(search.toLowerCase())) ||
+                  (post.author && post.author.toLowerCase().includes(search.toLowerCase()))
+                ).map((post) => (
                   <li key={String(post.id)} className="post-card">
                     {/* If a parent supplied a callback, use it; otherwise link to /modules/{code}/posts/{id}. */}
                     {onSelectPost ? (

@@ -13,6 +13,8 @@ export function ModulePage({ code }: { code: string }) {
   const [attempt, setAttempt] = useState(0)
   const [showPostForm, setShowPostForm] = useState(false)
 
+  const [search, setSearch] = useState('')
+
   // Load the module whenever its code or the retry count changes.
   // Cleanup aborts an in-flight request when the page changes or unmounts.
   useEffect(() => {
@@ -81,9 +83,10 @@ export function ModulePage({ code }: { code: string }) {
                 />}
                 <div className="feed-heading">
                   <span>All posts <span className="feed-count">{data.posts.length}</span></span>
+                  <span><input type="search" placeholder="Search for a post..." value={search} onChange={(e) => setSearch(e.target.value)}></input></span>
                 </div>
                 {/* Pass this module and its posts to the list; its links open individual post pages. */}
-                <PostList modules={[data.module]} posts={data.posts} moduleId={data.module.id} />
+                <PostList modules={[data.module]} posts={data.posts} moduleId={data.module.id} search={search}/>
               </section>
             </>
           )}
